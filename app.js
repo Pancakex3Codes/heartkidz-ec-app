@@ -2,7 +2,7 @@
 (() => {
     const win = window;
     const tg = win.Telegram?.WebApp;
-    const AREAS = ['Plan', 'Service team', 'Worship', 'Preachers', 'Ops'];
+    const AREAS = ['EC Preps', 'Service Team', 'Worship Team', 'Preacher Support', 'Operations Team'];
     const PAGES = {
         week: ['This week', '<path d="M4 6h2M4 12h2M4 18h2M10 6h10M10 12h10M10 18h10"/>'],
         mine: ['My tasks', '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>'],
@@ -247,7 +247,7 @@
             days.push([d, weekday(d)]);
         const canMove = (t?.list ?? list) === 'weekday' && (own || k.special);
         const dayBox = !canMove ? '' : `<div><label for="t-date">${k.special ? 'Date' : 'Day'}</label>${k.special ? `<input id="t-date" type="date" required max="${last}" value="${pick}">` : `<select id="t-date">${options(days, pick)}</select>`}</div>`;
-        const areaBox = t || list === 'weekend' ? '' : `<div><label for="t-area">Area</label><select id="t-area">${options(AREAS.map((a) => [a, a]), 'Plan')}</select></div>`;
+        const areaBox = t || list === 'weekend' ? '' : `<div><label for="t-area">Area</label><select id="t-area">${options(AREAS.map((a) => [a, a]), AREAS[0])}</select></div>`;
         return `<h2>${t ? esc(own ? 'Edit task' : t.task) : 'Add a task'}</h2>${t?.notes ? `<p class="mute">${esc(t.notes)}</p>` : ''}<form id="task-form" data-v="${esc(t?.id ?? '')}">
       ${own ? `<label for="t-task">Task</label><input id="t-task" required maxlength="150" value="${esc(t?.task)}">` : ''}
       <div class="two">${dayBox}${areaBox}</div>
