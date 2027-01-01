@@ -68,6 +68,17 @@
         queue = job.catch(() => undefined);
         return job;
     }
+    async function openWeek(week) {
+        $('main').innerHTML = '<p class="center" role="status">Opening…</p>';
+        const r = await queue.then(() => call('load', {}, week));
+        if (r.ok) {
+            data = r.data;
+            loadedAt = Date.now();
+        }
+        else
+            toast(r.message || 'Please try again.');
+        draw();
+    }
     async function refresh() {
         const week = data.week;
         const r = await call('load');
@@ -75,6 +86,8 @@
             data = r.data;
             loadedAt = Date.now();
             draw();
+            if (data.week < data.current)
+                await openWeek(data.current);
         }
         return r.ok;
     }
@@ -214,7 +227,7 @@
         const sun = date(data.week, 1);
         const weeks = Math.round((+sat - +date(data.current)) / 604800000);
         const dates = nice(sat, sat.getUTCMonth() === sun.getUTCMonth() ? { day: 'numeric' } : undefined) + ' and ' + nice(sun);
-        $('header').innerHTML = `<div><div class="week"><button data-a="move" data-v="-1" aria-label="Week before"${weeks <= -4 ? ' disabled' : ''}>‹</button><span>${dates}${weeks ? '' : ', this weekend'}</span><button data-a="move" data-v="1" aria-label="Week after"${weeks >= 4 ? ' disabled' : ''}>›</button></div><h1>${PAGES[page][0]}</h1>${seg('team', team, data.teams.map((t) => [t.id, data.teams.length > 2 ? t.name : label(t)]), 'Team')}${k.special ? `<p>${esc(k.name)}: ${nice(date(k.date), { weekday: 'long', day: 'numeric', month: 'long' })}</p>` : ''}</div>`;
+        $('header').innerHTML = `<div><div class="week"><button data-a="move" data-v="-1" aria-label="Week before"${weeks <= 0 ? ' disabled' : ''}>‹</button><span>${dates}${weeks ? '' : ', this weekend'}</span><button data-a="move" data-v="1" aria-label="Week after"${weeks >= 4 ? ' disabled' : ''}>›</button></div><h1>${PAGES[page][0]}</h1>${seg('team', team, data.teams.map((t) => [t.id, data.teams.length > 2 ? t.name : label(t)]), 'Team')}${k.special ? `<p>${esc(k.name)}: ${nice(date(k.date), { weekday: 'long', day: 'numeric', month: 'long' })}</p>` : ''}</div>`;
         document.querySelector('header .seg [aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
         $('nav').innerHTML = Object.keys(PAGES).map((p) => `<button data-a="page" data-v="${p}"${p === page ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${PAGES[p][1]}</svg>${PAGES[p][0]}</button>`).join('');
         $('main').innerHTML = pages[page]();
@@ -269,18 +282,7 @@
         list(v) { list = v; draw(); },
         hide() { hideDone = !hideDone; draw(); },
         shut() { dialog().close(); },
-        async move(v) {
-            const week = ymd(date(data.week, 7 * Number(v)));
-            $('main').innerHTML = '<p class="center" role="status">Opening…</p>';
-            const r = await queue.then(() => call('load', {}, week));
-            if (r.ok) {
-                data = r.data;
-                loadedAt = Date.now();
-            }
-            else
-                toast(r.message || 'Please try again.');
-            draw();
-        },
+        move(v) { void openWeek(shift(data.week, 7 * Number(v))); },
         tick(v) {
             const t = find(v);
             const before = t.who;
